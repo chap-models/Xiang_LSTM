@@ -40,13 +40,13 @@ def train(csv_fn, model_fn, model_config):
     locations = get_df_per_location(csv_fn)
 
     with open(model_config, "r") as f:
-        config = yaml.safe_load(f)
+        config = yaml.safe_load(f) or {}
 
-    user_options = config['user_option_values']
+    user_options = config.get('user_option_values', {})
 
-    num_units = user_options["number_of_units"]
-    num_epochs = user_options["num_epochs"]
-    lookback_fraction = user_options["lookback_fraction"]
+    num_units = user_options.get("number_of_units", 4)
+    num_epochs = user_options.get("num_epochs", 10)
+    lookback_fraction = user_options.get("lookback_fraction", 0.5)
 
     for location, data in locations.items():
         data = fill_disease_data(data)

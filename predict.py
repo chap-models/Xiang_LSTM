@@ -25,17 +25,16 @@ def get_df_per_location(csv_fn: str) -> dict:
     return locations
 
 def predict(model_fn, historic_data_fn, future_climatedata_fn, predictions_fn, model_config):
-    number_of_weeks_pred = 6
     models = joblib.load(model_fn)
 
     locations_future = get_df_per_location(future_climatedata_fn)
     locations_historic = get_df_per_location(historic_data_fn)
 
     with open(model_config, "r") as f:
-        config = yaml.safe_load(f)
+        config = yaml.safe_load(f) or {}
 
-    user_options = config['user_option_values']
-    lookback_fraction = user_options["lookback_fraction"]
+    user_options = config.get('user_option_values', {})
+    lookback_fraction = user_options.get("lookback_fraction", 0.5)
 
     first_location = True
 
@@ -50,11 +49,12 @@ def predict(model_fn, historic_data_fn, future_climatedata_fn, predictions_fn, m
         scaled_data = scaler.fit_transform(data['disease_cases'].values.reshape(-1, 1))
 
         window_size = int(len(data) * lookback_fraction)
-        #print("Window_size: ", window_size)
 
         X = scaled_data[-window_size:].flatten()
 
-        #print("X: ", X)
+        # Predict exactly as many steps as the caller asked for via the
+        # future climate data (chap eval drives this with --backtest-params).
+        number_of_weeks_pred = len(df)
 
         predictions = []
 
